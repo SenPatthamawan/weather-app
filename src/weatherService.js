@@ -27,6 +27,12 @@ async function getWeather(city) {
     // ดึงข้อมูลละติจูด ลองจิจูด และชื่อเมืองที่ถูกต้องจากผลลัพธ์
     const { latitude, longitude, name } = geoData.results[0];
     
+    // ตรวจสอบว่าชื่อเมืองที่ผู้ใช้ใส่ตรงกับชื่อเมืองที่ API คืนมาหรือไม่
+    // ต้องตรงกันเป๊ะๆ (case-insensitive) เพื่อความถูกต้อง
+    if (city.toLowerCase().trim() !== name.toLowerCase().trim()) {
+      throw new Error(`City "${city}" not found. Please check the spelling and try again.`);
+    }
+    
     // ขั้นตอนที่ 2: ดึงข้อมูลสภาพอากาศปัจจุบันโดยใช้ละติจูดและลองจิจูดที่ได้
     // API นี้ให้ข้อมูลสภาพอากาศตามตำแหน่ง
     const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`;
