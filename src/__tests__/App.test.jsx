@@ -212,7 +212,54 @@ describe('App Component', () => {
   });
 
   describe('กรณีทดสอบ: การจัดการ error และการแสดงผลซ้ำ', () => {
-    test('ควรล้าง error message เมื่อส่งข้อมูลใหม่ที่สำเร็จ', async () => {
+    test('ควรเคลียร์ข้อมูลเดิมทุกครั้งเมื่อส่ง form ใหม่', async () => {
+      // ครั้งแรก: สำเร็จ
+      getWeather.mockResolvedValueOnce({
+        city: 'Bangkok',
+        temperature: 30,
+        description: 'Clear sky'
+      });
+
+      // ครั้งที่สอง: สำเร็จด้วยเมืองอื่น
+      getWeather.mockResolvedValueOnce({
+        city: 'London',
+        temperature: 15,
+        description: 'Partly cloudy'
+      });
+
+      render(<App />);
+
+      const input = screen.getByPlaceholderText('Enter city name');
+      const button = screen.getByRole('button', { name: 'Get Weather' });
+
+      // ส่งข้อมูลครั้งแรก
+      await userEvent.type(input, 'Bangkok');
+      await userEvent.click(button);
+
+      await waitFor(() => {
+        expect(screen.getByText('Weather in Bangkok')).toBeInTheDocument();
+        expect(screen.getByText('Temperature: 30°C')).toBeInTheDocument();
+        expect(screen.getByText('Condition: Clear sky')).toBeInTheDocument();
+      });
+
+      // ส่งข้อมูลครั้งที่สอง (ควรเคลียร์ข้อมูลเดิม)
+      await userEvent.clear(input);
+      await userEvent.type(input, 'London');
+      await userEvent.click(button);
+
+      // ตรวจสอบว่าข้อมูลเดิมหายไปและแสดงข้อมูลใหม่
+      await waitFor(() => {
+        expect(screen.queryByText('Weather in Bangkok')).not.toBeInTheDocument();
+        expect(screen.queryByText('Temperature: 30°C')).not.toBeInTheDocument();
+        expect(screen.queryByText('Condition: Clear sky')).not.toBeInTheDocument();
+
+        expect(screen.getByText('Weather in London')).toBeInTheDocument();
+        expect(screen.getByText('Temperature: 15°C')).toBeInTheDocument();
+        expect(screen.getByText('Condition: Partly cloudy')).toBeInTheDocument();
+      });
+    });
+
+    test('ควรเคลียร์ error และ weather data เมื่อส่ง form ใหม่', async () => {
       // ครั้งแรก: error
       getWeather.mockRejectedValueOnce(new Error('City not found'));
 
@@ -236,7 +283,7 @@ describe('App Component', () => {
         expect(screen.getByText('City not found')).toBeInTheDocument();
       });
 
-      // ล้าง input และส่งข้อมูลใหม่
+      // ส่งข้อมูลใหม่ที่สำเร็จ (ควรเคลียร์ error และ weather data)
       await userEvent.clear(input);
       await userEvent.type(input, 'Bangkok');
       await userEvent.click(button);

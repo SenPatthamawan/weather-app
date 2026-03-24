@@ -12,6 +12,7 @@ function App() {
 
     setLoading(true);
     setError(null);
+    setWeather(null); // เคลียร์ข้อมูลสภาพอากาศเดิม
     try {
       const weatherData = await getWeather(city);
       setWeather(weatherData);
