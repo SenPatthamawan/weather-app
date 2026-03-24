@@ -119,20 +119,21 @@ describe('App Component', () => {
   });
 
   describe('กรณีทดสอบ: การไม่ใส่ข้อมูล (Empty input)', () => {
-    test('ไม่ควรเรียก API เมื่อ input ว่างเปล่า', async () => {
+    test('ควรแสดงข้อความ error เมื่อไม่ใส่ข้อมูลใดๆ', async () => {
       render(<App />);
 
       const button = screen.getByRole('button', { name: 'Get Weather' });
 
       await userEvent.click(button);
 
-      // รอเล็กน้อยเพื่อให้แน่ใจว่าไม่มีการเรียก API
       await waitFor(() => {
-        expect(getWeather).not.toHaveBeenCalled();
+        expect(screen.getByText('Please enter a city name.')).toBeInTheDocument();
       });
+
+      expect(getWeather).toHaveBeenCalledWith('');
     });
 
-    test('ไม่ควรเรียก API เมื่อ input มีแค่ whitespace', async () => {
+    test('ควรแสดงข้อความ error เมื่อใส่แต่ whitespace', async () => {
       render(<App />);
 
       const input = screen.getByPlaceholderText('Enter city name');
@@ -141,7 +142,11 @@ describe('App Component', () => {
       await userEvent.type(input, '   ');
       await userEvent.click(button);
 
-      expect(getWeather).not.toHaveBeenCalled();
+      await waitFor(() => {
+        expect(screen.getByText('Please enter a city name.')).toBeInTheDocument();
+      });
+
+      expect(getWeather).toHaveBeenCalledWith('   ');
     });
   });
 

@@ -4,6 +4,11 @@
 // ฟังก์ชันนี้รับชื่อเมืองเป็นพารามิเตอร์ และคืนค่าข้อมูลสภาพอากาศในรูปแบบ JSON object
 async function getWeather(city) {
   try {
+    // ตรวจสอบว่าผู้ใช้ใส่ชื่อเมืองหรือไม่
+    if (!city || !city.trim()) {
+      throw new Error('Please enter a city name.');
+    }
+
     // ขั้นตอนที่ 1: ดึงละติจูดและลองจิจูดจากชื่อเมืองโดยใช้ Open-Meteo Geocoding API
     // API นี้ช่วยในการค้นหาตำแหน่งทางภูมิศาสตร์ของเมือง
     const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`;

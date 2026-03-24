@@ -233,16 +233,34 @@ describe('getWeather function', () => {
   describe('กรณีทดสอบ: การไม่ใส่ข้อมูล (Empty input)', () => {
     test('ควรส่งคืนข้อความแจ้งข้อผิดพลาดเมื่อใส่ empty string', async () => {
       await expect(getWeather('')).rejects.toThrow(
-        'City "" not found. Please check the spelling and try again.'
+        'Please enter a city name.'
       );
 
-      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(fetch).not.toHaveBeenCalled();
     });
 
     test('ควรส่งคืนข้อความแจ้งข้อผิดพลาดเมื่อใส่ whitespace เฉยๆ', async () => {
       await expect(getWeather('   ')).rejects.toThrow(
-        'City "   " not found. Please check the spelling and try again.'
+        'Please enter a city name.'
       );
+
+      expect(fetch).not.toHaveBeenCalled();
+    });
+
+    test('ควรส่งคืนข้อความแจ้งข้อผิดพลาดเมื่อใส่ null', async () => {
+      await expect(getWeather(null)).rejects.toThrow(
+        'Please enter a city name.'
+      );
+
+      expect(fetch).not.toHaveBeenCalled();
+    });
+
+    test('ควรส่งคืนข้อความแจ้งข้อผิดพลาดเมื่อใส่ undefined', async () => {
+      await expect(getWeather(undefined)).rejects.toThrow(
+        'Please enter a city name.'
+      );
+
+      expect(fetch).not.toHaveBeenCalled();
     });
   });
 

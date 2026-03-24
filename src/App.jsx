@@ -9,7 +9,6 @@ function App() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!city.trim()) return;
 
     setLoading(true);
     setError(null);
